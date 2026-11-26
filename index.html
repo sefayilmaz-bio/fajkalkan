@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FajKalkan — CRISPR-Cas9 vs. Bacteriophage Arms Race Studio</title>
+  <meta name="description" content="Interactive bioinformatics and microbial genomics studio for SpCas9 R-loop cleavage biophysics, spacer targeting, Anti-CRISPR AcrIIA4 sabotage, and bacteriophage co-evolutionary escape dynamics." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Editorial Instrument Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="9" fill="#047857" />
+            <path d="M18 6L27 10.5V18C27 23.6 23.1 28.4 18 30C12.9 28.4 9 23.6 9 18V10.5L18 6Z" stroke="#ECFDF5" stroke-width="1.8" fill="rgba(16,185,129,0.22)" />
+            <polygon points="18,11.2 21.6,13.3 21.6,17.4 18,19.5 14.4,17.4 14.4,13.3" fill="#FB923C" stroke="#FFF7ED" stroke-width="1.1" />
+            <path d="M18 19.5V24.2M18 23.2L14.2 26M18 23.2L21.8 26" stroke="#FFF7ED" stroke-width="1.35" stroke-linecap="round" />
+            <path d="M12.5 19.5L23.5 12.2" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.5 2.5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 data-i18n="appTitle">FajKalkan</h1>
+            <span class="version-pill">SpCas9 • RK4</span>
+          </div>
+          <p class="brand-sub" data-i18n="appSubtitle">CRISPR-Cas9 vs. Bakteriyofaj Evrimsel Silahlanma &amp; Kaçış Dinamikleri Stüdyosu</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="preset-control">
+          <label for="presetSelect" class="sr-only" data-i18n="presetLabel">Senaryo</label>
+          <select id="presetSelect" class="select-input" aria-label="Preset Scenario"></select>
+        </div>
+
+        <button id="btnCustomSeq" class="btn btn-secondary" type="button">
+          <span class="btn-icon" aria-hidden="true">🧬</span>
+          <span data-i18n="btnCustomSeq">Özel Sekans</span>
+        </button>
+
+        <div class="export-dropdown">
+          <button id="btnExportToggle" class="btn btn-secondary" type="button" aria-expanded="false" aria-haspopup="menu">
+            <span class="btn-icon" aria-hidden="true">↓</span>
+            <span data-i18n="btnExport">Dışa Aktar</span>
+          </button>
+          <div id="exportMenu" class="dropdown-menu" role="menu" hidden>
+            <button id="exportFasta" class="dropdown-item" type="button" role="menuitem" data-i18n="exportFasta">FASTA Sekansı (.fasta)</button>
+            <button id="exportCsv" class="dropdown-item" type="button" role="menuitem" data-i18n="exportCsv">Popülasyon Tablosu (.csv)</button>
+            <button id="exportJson" class="dropdown-item" type="button" role="menuitem" data-i18n="exportJson">Tam Analiz Raporu (.json)</button>
+          </div>
+        </div>
+
+        <button id="langToggle" class="lang-toggle" type="button" data-i18n-title="langToggleLabel" title="Dil değiştir">
+          <span id="langTr" class="lang-opt active">TR</span>
+          <span class="lang-sep">/</span>
+          <span id="langEn" class="lang-opt">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- Scenario Context Strip -->
+    <section class="context-strip card" aria-label="Scenario Summary">
+      <div class="context-copy">
+        <p id="presetDesc" class="context-desc"></p>
+      </div>
+      <div class="context-meta">
+        <div class="meta-chip">
+          <span class="meta-k" data-i18n="metaOrganism">Sistem</span>
+          <span id="metaOrganismVal" class="meta-v">—</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-k" data-i18n="metaTargetLocus">Hedef Lokus</span>
+          <span id="metaLocusVal" class="meta-v">—</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-k" data-i18n="metaPamStatus">PAM Durumu</span>
+          <span id="metaPamVal" class="meta-v mono">—</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-k" data-i18n="metaDefenseMode">Savunma Modu</span>
+          <span id="metaModeVal" class="meta-v">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Crisp KPI Instrument Cards -->
+    <section class="kpi-grid" aria-label="Key Biophysical Metrics">
+      <article class="kpi-card card" data-i18n-title="kpiCleavageTooltip">
+        <div class="kpi-head">
+          <span class="kpi-label" data-i18n="kpiCleavageTitle">Cas9 Kesim Etkinliği</span>
+          <span id="kpiCleavageBadge" class="status-badge badge-emerald">—</span>
+        </div>
+        <div id="kpiCleavageVal" class="kpi-value mono">98.5%</div>
+        <div id="kpiCleavageSub" class="kpi-sub mono">—</div>
+      </article>
+
+      <article class="kpi-card card" data-i18n-title="kpiEscapeTooltip">
+        <div class="kpi-head">
+          <span class="kpi-label" data-i18n="kpiEscapeTitle">Faj Kaçış Riski</span>
+          <span id="kpiEscapeBadge" class="status-badge badge-emerald">—</span>
+        </div>
+        <div class="kpi-value-row">
+          <div id="kpiEscapeVal" class="kpi-value mono">6<span class="kpi-unit">/100</span></div>
+          <div class="risk-meter" aria-hidden="true">
+            <div id="kpiEscapeBar" class="risk-meter-fill"></div>
+          </div>
+        </div>
+        <div id="kpiEscapeSub" class="kpi-sub mono">—</div>
+      </article>
+
+      <article class="kpi-card card" data-i18n-title="kpiSurvivalTooltip">
+        <div class="kpi-head">
+          <span class="kpi-label" data-i18n="kpiSurvivalTitle">Bakteri Sağkalım Oranı</span>
+          <span id="kpiSurvivalBadge" class="status-badge badge-emerald">—</span>
+        </div>
+        <div id="kpiSurvivalVal" class="kpi-value mono">91.4%</div>
+        <div id="kpiSurvivalSub" class="kpi-sub mono">—</div>
+      </article>
+
+      <article class="kpi-card card" data-i18n-title="kpiOutcomeTooltip">
+        <div class="kpi-head">
+          <span class="kpi-label" data-i18n="kpiOutcomeTitle">Ekoloji Sonucu</span>
+          <span id="kpiOutcomeBadge" class="status-badge badge-emerald">—</span>
+        </div>
+        <div id="kpiOutcomeVal" class="kpi-value kpi-value-text">CRISPR Zaferi</div>
+        <div id="kpiOutcomeSub" class="kpi-sub">—</div>
+      </article>
+    </section>
+
+    <!-- Primary Interactive Workspace -->
+    <section class="workspace-grid">
+      <!-- Left Column: Live Microscopy Petri Arena + R-Loop + Nucleotide Mutator -->
+      <div class="workspace-primary">
+        <!-- Dark Petri & R-Loop Canvas Card -->
+        <article class="card stage-card">
+          <div class="card-header stage-header">
+            <div>
+              <h2 class="card-title" data-i18n="stageTitle">Canlı Mikroskopi Petri Arenası &amp; Moleküler R-Loop Kompleksi</h2>
+              <p class="card-subtitle" data-i18n="stageSubtitle">60 FPS uzamsal bakteri-faj etkileşimi ve SpCas9 hedef hizalaması</p>
+            </div>
+            <div class="stage-controls">
+              <button id="btnPlayPause" class="btn btn-sm btn-primary" type="button" data-i18n="btnPause">Duraklat</button>
+              <button id="btnRestart" class="btn btn-sm btn-ghost" type="button" data-i18n="btnRestart">Başa Sar</button>
+              <button id="btnSpeed" class="btn btn-sm btn-ghost mono" type="button">1×</button>
+              <span id="genReadout" class="gen-pill mono">Gen 0 / 120</span>
+            </div>
+          </div>
+
+          <div class="canvas-stage-wrap">
+            <canvas id="petriCanvas" aria-label="CRISPR Petri Dish Simulation and Molecular R-Loop"></canvas>
+          </div>
+
+          <div class="stage-legend">
+            <span class="legend-item"><i class="dot dot-crispr"></i><span data-i18n="legendCrispr">B_crispr (Korumalı)</span></span>
+            <span class="legend-item"><i class="dot dot-sens"></i><span data-i18n="legendSens">B_sens (Duyarlı)</span></span>
+            <span class="legend-item"><i class="dot dot-pwt"></i><span data-i18n="legendPwt">P_wt (Yabanıl Faj)</span></span>
+            <span class="legend-item"><i class="dot dot-pesc"></i><span data-i18n="legendPesc">P_esc (Kaçış Mutantı)</span></span>
+            <span class="legend-item"><i class="dot dot-acr"></i><span data-i18n="legendAcr">AcrIIA4 Proteini</span></span>
+          </div>
+        </article>
+
+        <!-- Interactive Protospacer & PAM Nucleotide Mutator -->
+        <article class="card editor-card">
+          <div class="card-header editor-header">
+            <div>
+              <h2 class="card-title" data-i18n="editorTitle">Etkileşimli Protospacer &amp; PAM Mutasyon Editörü</h2>
+              <p class="card-subtitle" data-i18n="editorHint">Nokta mutasyonu oluşturmak için herhangi bir Faj DNA veya PAM bazına tıklayın (sağ tık geri döndürür).</p>
+            </div>
+            <div class="editor-header-right">
+              <div id="locusTabs" class="segmented-tabs" hidden>
+                <button id="tabLocus1" class="seg-tab active" type="button" data-i18n="tabSpacer1">Lokus 1 (Spacer 1)</button>
+                <button id="tabLocus2" class="seg-tab" type="button" data-i18n="tabSpacer2">Lokus 2 (Spacer 2)</button>
+              </div>
+              <span id="mmSummaryPill" class="mm-pill mono">—</span>
+            </div>
+          </div>
+
+          <div class="zone-legend-bar">
+            <span class="zone-tag zone-distal" data-i18n="editorDistalBadge">Distal (1–12) • Toleranslı</span>
+            <span class="zone-tag zone-seed" data-i18n="editorSeedBadge">Seed (13–20) • Kritik</span>
+            <span class="zone-tag zone-pam" data-i18n="editorPamBadge">PAM (5′-NGG-3′)</span>
+          </div>
+
+          <div class="seq-editor-scroll">
+            <div id="seqGrid" class="seq-grid" role="group" aria-label="Interactive Protospacer and PAM Nucleotide Editor"></div>
+          </div>
+
+          <div class="quick-actions">
+            <button id="btnMutatePam" class="btn btn-sm btn-warn" type="button" data-i18n="btnMutatePam">PAM Mutasyonu Yap</button>
+            <button id="btnMutateSeed" class="btn btn-sm btn-danger" type="button" data-i18n="btnMutateSeed">Seed Mutasyonu (Poz. 18)</button>
+            <button id="btnMutateDistal" class="btn btn-sm btn-secondary" type="button" data-i18n="btnMutateDistal">Distal Mutasyon (Poz. 3)</button>
+            <button id="btnToggleDual" class="btn btn-sm btn-dual" type="button" data-i18n="btnToggleDualOff">Çift Spacer: KAPALI</button>
+            <button id="btnResetPreset" class="btn btn-sm btn-ghost" type="button" data-i18n="btnResetPreset">Sıfırla</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Right Column: Biophysical Controls + Time-Series Chart + Sensitivity Bar Chart -->
+      <div class="workspace-secondary">
+        <!-- Co-Evolution & Biophysical Parameters -->
+        <article class="card params-card">
+          <div class="card-header">
+            <h2 class="card-title" data-i18n="paramsTitle">Eş-Evrim &amp; Biyofizik Parametreleri</h2>
+          </div>
+
+          <div class="slider-stack">
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="sliderMu" class="slider-label" data-i18n="paramMutation">Faj Mutasyon Hızı (μ)</label>
+                <span id="valMu" class="slider-val mono">1.2×10⁻⁴</span>
+              </div>
+              <input id="sliderMu" type="range" min="0" max="100" step="0.5" value="40" class="range-input range-orange" />
+              <span class="slider-hint" data-i18n="paramMutationHint">Replikasyon başına PAM/Seed kaçış mutasyonu oranı</span>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="sliderAcr" class="slider-label" data-i18n="paramAcr">Anti-CRISPR (AcrIIA4) İnhibisyonu</label>
+                <span id="valAcr" class="slider-val mono val-violet">0%</span>
+              </div>
+              <input id="sliderAcr" type="range" min="0" max="95" step="1" value="0" class="range-input range-violet" />
+              <span class="slider-hint" data-i18n="paramAcrHint">SpCas9 PAM-bağlanma bölgesini bloke eden faj proteini</span>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="sliderBurst" class="slider-label" data-i18n="paramBurst">Faj Patlama Boyutu (Burst Size, β)</label>
+                <span id="valBurst" class="slider-val mono">60</span>
+              </div>
+              <input id="sliderBurst" type="range" min="20" max="140" step="2" value="60" class="range-input range-emerald" />
+              <span class="slider-hint" data-i18n="paramBurstHint">Tek bakteri lizisi başına salınan yeni faj sayısı</span>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="sliderAcq" class="slider-label" data-i18n="paramSpacerAcq">Spacer Edinme Hızı (Cas1–Cas2)</label>
+                <span id="valAcq" class="slider-val mono">0.025</span>
+              </div>
+              <input id="sliderAcq" type="range" min="0" max="0.08" step="0.002" value="0.025" class="range-input range-emerald" />
+              <span class="slider-hint" data-i18n="paramSpacerAcqHint">Duyarlı bakterilerin yeni spacer kazanma oranı</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Synchronized Population Dynamics Time-Series Chart -->
+        <article class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" data-i18n="chartEcologyTitle">Popülasyon Dinamiği Zaman Serisi (RK4 ODE)</h2>
+              <p class="card-subtitle" data-i18n="chartEcologySub">Nesil seçmek için grafiğe tıklayın veya fare ile inceleyin</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="ecologyCanvas" aria-label="Population Dynamics Trajectory Chart"></canvas>
+          </div>
+          <div class="chart-inline-legend">
+            <span class="legend-item"><i class="line-swatch sw-crispr"></i>B_crispr</span>
+            <span class="legend-item"><i class="line-swatch sw-sens"></i>B_sens</span>
+            <span class="legend-item"><i class="line-swatch sw-pwt"></i>P_wt</span>
+            <span class="legend-item"><i class="line-swatch sw-pesc"></i>P_esc</span>
+          </div>
+        </article>
+
+        <!-- Per-Position Cleavage Sensitivity Bar Chart -->
+        <article class="card chart-card">
+          <div class="card-header chart-header-row">
+            <div>
+              <h2 class="card-title" data-i18n="chartSensTitle">Pozisyon Bazlı Kesim Duyarlılığı Profili</h2>
+              <p class="card-subtitle" data-i18n="chartSensSub">Tek nokta mutasyonu sonrası kalan Cas9 kesim etkinliği (%)</p>
+            </div>
+            <span id="sensLocusBadge" class="locus-mini-badge mono">Lokus 1</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="sensitivityCanvas" aria-label="Per-Position Cas9 Sensitivity Bar Chart"></canvas>
+          </div>
+          <div class="chart-inline-legend">
+            <span class="legend-item"><i class="dot dot-distal"></i><span data-i18n="chartDistalLegend">Distal (1–12)</span></span>
+            <span class="legend-item"><i class="dot dot-pwt"></i><span data-i18n="chartSeedLegend">Seed (13–20)</span></span>
+            <span class="legend-item"><i class="dot dot-acr"></i><span data-i18n="chartPamLegend">PAM</span></span>
+            <span class="legend-item"><i class="dot dot-pesc"></i><span data-i18n="chartMutatedLegend">Mevcut Mutasyon</span></span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Scientific Methodology & Literature References -->
+    <section class="card methodology-section" aria-label="Scientific Methodology and References">
+      <div class="method-header">
+        <h2 data-i18n="methodTitle">Bilimsel Metodoloji &amp; Biyofiziksel Model</h2>
+        <p data-i18n="methodLead">FajKalkan, moleküler düzeyde SpCas9 R-loop kesim kinetiğini popülasyon düzeyinde eş-evrimsel bakteri-faj ekolojisiyle birleştirir.</p>
+      </div>
+
+      <div class="method-grid">
+        <div class="method-card">
+          <h3 data-i18n="methodCard1Title">1. SpCas9 CFD &amp; Seed-Ağırlıklı Kesim Modeli</h3>
+          <p data-i18n="methodCard1Body"></p>
+        </div>
+        <div class="method-card">
+          <h3 data-i18n="methodCard2Title">2. Anti-CRISPR (AcrIIA4) &amp; Çift Spacer Sinerjisi</h3>
+          <p data-i18n="methodCard2Body"></p>
+        </div>
+        <div class="method-card">
+          <h3 data-i18n="methodCard3Title">3. Eş-Evrimsel Popülasyon Dinamiği (RK4 ODE)</h3>
+          <p data-i18n="methodCard3Body"></p>
+        </div>
+      </div>
+
+      <div class="refs-block">
+        <h3 data-i18n="refsTitle">Temel Literatür Kaynakları</h3>
+        <ul class="refs-list">
+          <li><strong>Barrangou, R. et al. (2007).</strong> CRISPR provides acquired resistance against viruses in prokaryotes. <em>Science</em>, 315(5819), 1709–1712.</li>
+          <li><strong>Doench, J. G. et al. (2016).</strong> Optimized sgRNA design to maximize activity and minimize off-target effects of CRISPR-Cas9. <em>Nature Biotechnology</em>, 34(2), 184–191.</li>
+          <li><strong>Rauch, B. J. et al. (2017).</strong> Inhibition of CRISPR-Cas9 with bacteriophage proteins. <em>Cell</em>, 168(1–2), 150–158.</li>
+          <li><strong>van Houte, S. et al. (2016).</strong> The diversity-generating benefits of a prokaryotic adaptive immune system. <em>Nature</em>, 532(7599), 385–388.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span data-i18n="footerNote">FajKalkan — Açık Kaynak Hesaplamalı Mikrobiyoloji &amp; CRISPR Biyofizik Stüdyosu</span>
+      <div class="footer-links">
+        <a href="https://github.com/sefayilmaz-bio/fajkalkan" target="_blank" rel="noopener noreferrer">GitHub: sefayilmaz-bio/fajkalkan</a>
+        <span>•</span>
+        <a href="https://sefayilmaz-bio.github.io/fajkalkan/" target="_blank" rel="noopener noreferrer">Live Studio</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Floating Tooltip -->
+  <div id="floatingTooltip" class="floating-tooltip" role="tooltip" hidden></div>
+
+  <!-- Custom Protospacer / PAM Input Modal -->
+  <div id="customModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle" data-i18n="modalTitle">Özel Protospacer &amp; PAM Sekansı Gir</h2>
+          <p class="modal-desc" data-i18n="modalDesc">Kendi 20-nt sgRNA spacer, 20-nt faj hedef DNA ve 3-nt PAM sekansınızı tanımlayın.</p>
+        </div>
+        <button id="modalClose" class="icon-close" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <form id="modalForm" class="modal-form" novalidate>
+        <div class="form-grid-row">
+          <div class="form-group">
+            <label for="inputSpacer1" data-i18n="modalSpacer1">Spacer 1 (20 nt, 5′→3′)</label>
+            <input id="inputSpacer1" type="text" maxlength="20" class="text-input mono" spellcheck="false" autocomplete="off" />
+          </div>
+          <div class="form-group form-group-pam">
+            <label for="inputPam1" data-i18n="modalPam1">PAM 1 (3 nt)</label>
+            <input id="inputPam1" type="text" maxlength="3" class="text-input mono" spellcheck="false" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-with-action">
+            <label for="inputTarget1" data-i18n="modalTarget1">Faj Hedef DNA 1 (20 nt, 5′→3′)</label>
+            <button id="btnSyncTarget1" class="link-btn" type="button" data-i18n="modalSyncBtn">Hedefi Spacer ile Eşle</button>
+          </div>
+          <input id="inputTarget1" type="text" maxlength="20" class="text-input mono" spellcheck="false" autocomplete="off" />
+        </div>
+
+        <label class="checkbox-row">
+          <input id="inputEnableDual" type="checkbox" />
+          <span data-i18n="modalEnableDual">İkinci Spacer (Multiplex Lokus 2) ekle</span>
+        </label>
+
+        <div id="dualFieldsGroup" class="dual-fields" hidden>
+          <div class="form-grid-row">
+            <div class="form-group">
+              <label for="inputSpacer2" data-i18n="modalSpacer2">Spacer 2 (20 nt, 5′→3′)</label>
+              <input id="inputSpacer2" type="text" maxlength="20" class="text-input mono" spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="form-group form-group-pam">
+              <label for="inputPam2" data-i18n="modalPam2">PAM 2 (3 nt)</label>
+              <input id="inputPam2" type="text" maxlength="3" class="text-input mono" spellcheck="false" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="label-with-action">
+              <label for="inputTarget2" data-i18n="modalTarget2">Faj Hedef DNA 2 (20 nt, 5′→3′)</label>
+              <button id="btnSyncTarget2" class="link-btn" type="button" data-i18n="modalSyncBtn">Hedefi Spacer ile Eşle</button>
+            </div>
+            <input id="inputTarget2" type="text" maxlength="20" class="text-input mono" spellcheck="false" autocomplete="off" />
+          </div>
+        </div>
+
+        <div id="modalError" class="modal-error" role="alert" hidden></div>
+
+        <div class="modal-footer">
+          <button id="modalCancel" class="btn btn-ghost" type="button" data-i18n="modalCancel">İptal</button>
+          <button class="btn btn-primary" type="submit" data-i18n="modalApply">Analizi Uygula</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
